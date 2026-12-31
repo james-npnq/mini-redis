@@ -6,5 +6,20 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)    # fail instead of silently using an older
 set(CMAKE_CXX_EXTENSIONS OFF)          # -std=c++20, not -std=gnu++20
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)  # write build/compile_commands.json for clangd
 
+if(NOT CMAKE_BUILD_TYPE)               # default to Debug: -g, no optimisation
+  set(CMAKE_BUILD_TYPE Debug)
+endif()
+
 add_executable(mini-redis src/main.cpp)            # a TARGET named mini-redis
-target_compile_options(mini-redis PRIVATE -Wall …) # flags for that target only
+
+# PRIVATE means the flags for that target only and aren't passed on to anything that links against it
+# -W... options mean warning options, which don't stop the build but will point out code that is legal C++ but probably wrong
+target_compile_options(mini-redis PRIVATE          
+  -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+
+# AddressSanitizer (memory bugs) + UndefinedBehaviorSanitizer, Debug builds only
+option(ENABLE_SANITIZERS "Enable ASan + UBSan in Debug" ON)
+if(ENABLE_SANITIZERS AND CMAKE_BUILD_TYPE STREQUAL "Debug")
+  target_compile_options(mini-redis PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(mini-redis PRIVATE -fsanitize=address,undefined)
+endif()
