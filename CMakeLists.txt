@@ -17,6 +17,7 @@ add_executable(mini-redis src/main.cpp)            # a TARGET named mini-redis
 target_compile_options(mini-redis PRIVATE          
   -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
 
+# option() declares an on/off setting that we can change from the command line
 # AddressSanitizer (memory bugs) + UndefinedBehaviorSanitizer, Debug builds only
 option(ENABLE_SANITIZERS "Enable ASan + UBSan in Debug" ON)
 if(ENABLE_SANITIZERS AND CMAKE_BUILD_TYPE STREQUAL "Debug")
