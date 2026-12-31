@@ -17,7 +17,18 @@ public:
     //
     // noexcept promises that the function never throws a C++ exception
     explicit Fd(int fd = -1) noexcept;
+    
     ~Fd();
+    
+    // copy constructor: creates a new Fd from an existing one
+    // called when [Fb b = a;] or passing an Fd to a function by value
+    // [= delete] tells the compiler not to generate this function, and to make any use of it a compile error
+    Fd(const Fd&) = delete;
+    
+    // copy assignment: overwrites an exting Fd with another
+    // called when [b = a;] where b already exists
+    // [= delete] tells the compiler not to generate this function, and to make any use of it a compile error
+    Fd& operator=(const Fd&) = delete;
 
     // const here promise that fd_ will not be changed by get()
     // a const argument in a function, in reverse, promise that the argument will not be changed by iself
