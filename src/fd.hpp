@@ -1,0 +1,30 @@
+// tells the compiler if this header file has already been included in this .cpp file, skip it the next time.
+// multiple .cpp file can import this .hpp file, and therefore leads to redefinition of the same class
+// which will trigger a compile error
+#pragma once
+
+class Fd {
+public:
+    // explicit here prevents the compiler from converting an int into an Fd, where an Fd is expected but an int is given
+    // without it:
+    //      void handle_client(Fd client_fd) {...}
+    //      handle_client(client_fd) 
+    // 
+    // would compile, since the file descriptor is silently converted into an Fd object 
+    // after handle_client returns, client_fd would be destroy based on RAII, and becomes useless
+    //
+    // RULE OF THUMB: use explicit for single-argument constructors unless the conversion is harmless or obvious
+    //
+    // noexcept promises that the function never throws a C++ exception
+    explicit Fd(int fd = -1) noexcept;
+    ~Fd();
+
+    // const here promise that fd_ will not be changed by get()
+    // a const argument in a function, in reverse, promise that the argument will not be changed by iself
+    // Example:
+    //      print_fd(const Fd& f)
+    int get() const noexcept {return fd_;}
+
+private:
+    int fd_;
+};
