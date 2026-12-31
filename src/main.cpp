@@ -1,21 +1,22 @@
-#include <csignal>
 #include <cstddef>
 #include <cstdio>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include "fd.hpp"
+
 int main() {
     // 1. Create a socket
     // AF_INET means IPv4.
     // SOCK_STREAM means TCP, a reliable, ordered byte stream
     // returns -1 on error
-    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (server_fd < 0) {
+    Fd server_fd{socket(AF_INET, SOCK_STREAM, 0)};
+    if (server_fd.get() < 0) {
         std::perror("socket");
         return 1;
     }
-    std::printf("Socket FD: %d\n", server_fd);
+    std::printf("Socket FD: %d\n", server_fd.get());
 
 
     // 2. Allow quick restarts
@@ -26,7 +27,7 @@ int main() {
     // sizeof(yes):     the size of that variable in bytes, as setsockopt receives a generic pointer, so it needs the size separately
     // ==> This lets the server to bind to the same address when the server is stopped and started again straight away (QUICK RESTART)
     int yes = 1;
-    int sockset_result = setsockopt(server_fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
+    int sockset_result = setsockopt(server_fd.get(), SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
     if (sockset_result < 0) {
         std::perror("socksetopt");
         return 1;
@@ -41,7 +42,7 @@ int main() {
     addr.sin_addr.s_addr = htonl(INADDR_ANY);  // accept connections on any interface
 
     // bind to the address
-    int bind_result = bind(server_fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
+    int bind_result = bind(server_fd.get(), reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
     if (bind_result < 0) {
         std::perror("bind");
         return 1;
@@ -51,7 +52,7 @@ int main() {
 
     // 4. Start listening
     // SOMAXCONN sets the size of the backlog, the queue of clients waiting to be accepted
-    int listen_result = listen(server_fd, SOMAXCONN);
+    int listen_result = listen(server_fd.get(), SOMAXCONN);
     if (listen_result < 0) {
         std::perror("listen");
         return 1;
@@ -64,13 +65,13 @@ int main() {
         // server_fd keeps listening for more connections, client_fd is used to talk to this one client
         sockaddr_in client_addr{};
         socklen_t client_len = sizeof(client_addr);
-        int client_fd = accept(server_fd, reinterpret_cast<sockaddr*>(&client_addr), &client_len);
-        if (client_fd < 0) {
+        Fd client_fd{accept(server_fd.get(), reinterpret_cast<sockaddr*>(&client_addr), &client_len)};
+        if (client_fd.get() < 0) {
             std::perror("accept");
             // the server should continue, not shutdown if one accept() fails
             continue;
         }
-        std::printf("Client FD: %d\n", client_fd);
+        std::printf("Client FD: %d\n", client_fd.get());
         std::printf("Client port: %d\n", ntohs(client_addr.sin_port));
     
         
@@ -78,10 +79,10 @@ int main() {
         ssize_t n;
         bool client_ok = true;
         // 6. Read from the client
-        while (client_ok && (n = read(client_fd, buf, sizeof(buf))) > 0) {
+        while (client_ok && (n = read(client_fd.get(), buf, sizeof(buf))) > 0) {
             for (ssize_t sent = 0; sent < n;) {
                 // 7. Echo it back
-                const ssize_t count = send(client_fd, buf + sent, static_cast<size_t>(n - sent), MSG_NOSIGNAL);
+                const ssize_t count = send(client_fd.get(), buf + sent, static_cast<size_t>(n - sent), MSG_NOSIGNAL);
                 
                 if (count < 0) {
                     std::perror("send");
@@ -94,12 +95,7 @@ int main() {
         if (n < 0) {
             std::perror("read");
         }
-
-        // 8. Clean up
-        close(client_fd);
-        std::printf("Client disconnected");
     }
 
-    close(server_fd);
     return 0;
 }
