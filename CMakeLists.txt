@@ -10,7 +10,7 @@ if(NOT CMAKE_BUILD_TYPE)               # default to Debug: -g, no optimisation
   set(CMAKE_BUILD_TYPE Debug)
 endif()
 
-add_executable(mini-redis src/main.cpp)            # a TARGET named mini-redis
+add_executable(mini-redis src/main.cpp src/fd.cpp)            # a TARGET named mini-redis
 
 # PRIVATE means the flags for that target only and aren't passed on to anything that links against it
 # -W... options mean warning options, which don't stop the build but will point out code that is legal C++ but probably wrong
