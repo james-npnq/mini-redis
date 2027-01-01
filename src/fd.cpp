@@ -1,9 +1,23 @@
 #include <unistd.h>
+#include <utility>
 
 #include "fd.hpp"
 
 
 Fd::Fd(int fd) noexcept : fd_(fd) {}
+
+// std::exchange(x, new_value) sets x to new_value and returns the old value
+Fd::Fd(Fd&& other) noexcept : fd_(std::exchange(other.fd_, -1)) {}
+
+Fd& Fd::operator=(Fd&& other) noexcept {
+    if (this != &other) {
+        if (fd_ >= 0) {
+            ::close(fd_);
+        }
+        fd_ = std::exchange(other.fd_, -1);
+    }
+    return *this;
+}
 
 Fd::~Fd() {
     if (fd_ >= 0) {

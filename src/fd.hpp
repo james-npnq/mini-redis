@@ -30,6 +30,11 @@ public:
     // [= delete] tells the compiler not to generate this function, and to make any use of it a compile error
     Fd& operator=(const Fd&) = delete;
 
+    // Fd&& (two &) is an rvalue reference. It binds to objects that are alloed to be take from: 
+    // temporaries and anything wrapped in std::move
+    Fd(Fd&& other) noexcept;
+    Fd& operator=(Fd&& other) noexcept;
+
     // const here promise that fd_ will not be changed by get()
     // a const argument in a function, in reverse, promise that the argument will not be changed by iself
     // Example:
