@@ -1,25 +1,13 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
-#include <exception>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
 #include "fd.hpp"
-#include "tcp_listener.hpp"
 
 int main() {
-    try {
-        TcpListener a{6380};
-        std::printf("a listening on fd %d\n", a.fd());
-        TcpListener b{6380};
-        std::printf("should not get here\n");
-    } catch (const std::exception& e) {
-        std::fprintf(stderr, "error: %s\n", e.what());
-    }
-    std::system("ls /proc/self/fd");   // <cstdlib>
-
     // 1. Create a socket
     // AF_INET means IPv4.
     // SOCK_STREAM means TCP, a reliable, ordered byte stream
