@@ -7,7 +7,7 @@ build:
 	cmake --build build
 
 run: build
-	.build/mini-redis
+	./build/mini-redis
 
 clean:
 	rm -rf build
