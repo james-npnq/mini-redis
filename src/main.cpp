@@ -5,8 +5,8 @@
 #include <unistd.h>
 #include <stdio.h>
 
-#include "fd.hpp"
-#include "tcp_listener.hpp"
+#include "mini_redis/fd.hpp"
+#include "mini_redis/tcp_listener.hpp"
 
 int main() {
     try {
