@@ -5,27 +5,9 @@
 
 #include <cerrno>
 #include <cstdint>
-#include <system_error>
 
 #include "mini_redis/fd.hpp"
-
-namespace {
-// [[noreturn]]          :  tell the compiler that this function never returns.
-//      That prevents false warnings such as "control reaches end of non-void function"
-// std::system_error     :  the standard exception type for OS erros. It stores the error code and
-// turns it into a message errno                 :  the error code the failed system call just set
-// std::generic_category :  says the code is a standard POSIX errno value, so it knows to turn 98
-// into "Address already in use" what                  :  your context, for example "bind"
-//
-// NOTE: call it immediately after the failing call, as errno is overwritten by the next system call
-// that fails, and some library functions (even printf) may chagne it too.
-[[noreturn]] void throw_errno(const char* what) {
-    // If TcpListener throws during initialization, its destructor does not run.
-    // However, any member which is fully constructed will get its destructor called.
-    throw std::system_error(errno, std::generic_category(), what);
-}
-
-}  // namespace
+#include "mini_redis/system_error.hpp"
 
 // fd_{...} below is the first step
 // 1. Create a socket
