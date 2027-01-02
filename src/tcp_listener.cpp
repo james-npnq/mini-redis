@@ -1,4 +1,6 @@
 #include "tcp_listener.hpp"
+#include "fd.hpp"
+#include <cerrno>
 #include <cstdint>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -56,4 +58,28 @@ TcpListener::TcpListener(std::uint16_t port) : fd_{::socket(AF_INET, SOCK_STREAM
     // SOMAXCONN sets the size of the backlog, the queue of clients waiting to be accepted
     int listen_result = ::listen(fd_.get(), SOMAXCONN);
     if (listen_result < 0) throw_errno("listen");
+}
+
+
+Fd TcpListener::accept() {
+    while (true) {
+        // 5. Accept a client
+        // accept blocks until a client connects, returns a new fd for that client
+        // fd_ keeps listening for more connections, client is used to talk to this one client
+        sockaddr_in client_addr{};
+        socklen_t client_len = sizeof(client_addr);
+        int client = ::accept(fd_.get(), reinterpret_cast<sockaddr*>(&client_addr), &client_len);
+
+        if (client >= 0) {
+            return Fd{client};
+        }
+
+        // EINTR: interrupted syscall
+        // ECONNABORTED: the client gave up before it is accepted
+        if (errno == EINTR || errno == ECONNABORTED) {
+            continue;
+        }
+
+        throw_errno("accept");
+    }
 }
