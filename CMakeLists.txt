@@ -31,6 +31,7 @@ endif()
 # main.cpp and (later) the unit tests both link against this, so the code is compiled once
 add_library(mini_redis_core
   src/fd.cpp
+  src/connection.cpp
   src/tcp_listener.cpp
 )
 # PUBLIC: the library uses include/ itself, and anything linking it can #include "mini_redis/..." too
