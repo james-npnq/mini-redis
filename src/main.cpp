@@ -1,9 +1,9 @@
+#include <sys/socket.h>
+#include <unistd.h>
+
 #include <cstddef>
 #include <cstdio>
 #include <exception>
-#include <sys/socket.h>
-#include <unistd.h>
-#include <stdio.h>
 
 #include "mini_redis/fd.hpp"
 #include "mini_redis/tcp_listener.hpp"
@@ -31,8 +31,9 @@ int main() {
             while (client_ok && (n = read(client.get(), buf, sizeof(buf))) > 0) {
                 for (ssize_t sent = 0; sent < n;) {
                     // 7. Echo it back
-                    const ssize_t count = send(client.get(), buf + sent, static_cast<size_t>(n - sent), MSG_NOSIGNAL);
-                    
+                    const ssize_t count =
+                        send(client.get(), buf + sent, static_cast<size_t>(n - sent), MSG_NOSIGNAL);
+
                     if (count < 0) {
                         std::perror("send");
                         client_ok = false;
@@ -41,7 +42,7 @@ int main() {
                     sent += count;
                 }
             }
-            
+
             if (n < 0) {
                 std::perror("read");
             }
