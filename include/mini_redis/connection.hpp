@@ -14,7 +14,7 @@ public:
 
     void write_all(std::string_view data);
 
-    int fd() const noexcept { return fd_.get(); }
+    [[nodiscard]] int fd() const noexcept { return fd_.get(); }
 
 private:
     Fd fd_;

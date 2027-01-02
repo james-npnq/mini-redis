@@ -12,7 +12,7 @@ public:
 
     Fd accept();
 
-    int fd() const noexcept { return fd_.get(); }
+    [[nodiscard]] int fd() const noexcept { return fd_.get(); }
 
 private:
     Fd fd_;

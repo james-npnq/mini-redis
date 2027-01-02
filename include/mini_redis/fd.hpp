@@ -44,7 +44,7 @@ public:
     // a const argument in a function, in reverse, promise that the argument will not be changed by
     // iself Example:
     //      print_fd(const Fd& f)
-    int get() const noexcept { return fd_; }
+    [[nodiscard]] int get() const noexcept { return fd_; }
 
 private:
     int fd_;
